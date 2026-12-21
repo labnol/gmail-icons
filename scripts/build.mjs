@@ -42,7 +42,7 @@ async function buildAll() {
 
   const commonBuild = {
     emptyOutDir: false,
-    minify: isProd ? 'esbuild' : false,
+    minify: isProd,
     sourcemap: isProd ? false : 'inline',
     target: 'chrome120',
   };
