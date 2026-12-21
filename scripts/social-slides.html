@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gmail Sender Icons — X Carousel Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Google Sans", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slide {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 12% 10%, #e0ecff 0%, #f5f7fc 48%, #eef2ff 100%);
+    color: #0f172a;
+  }
+  .slide.alert-theme {
+    background: radial-gradient(circle at 86% 12%, #fee2e2 0%, #fff7ed 46%, #f8fafc 100%);
+  }
+  .slide.filter-theme {
+    background: radial-gradient(circle at 15% 85%, #dbeafe 0%, #f4f7fc 50%, #e0f2fe 100%);
+  }
+  .slide.dark-theme {
+    background: radial-gradient(circle at 82% 14%, #1e293b 0%, #0f172a 58%, #020617 100%);
+    color: #f8fafc;
+  }
+
+  /* 16:9 landscape (1600x900) */
+  .ratio-wide {
+    width: 1600px;
+    height: 900px;
+    padding: 58px 80px 0;
+  }
+  /* 1:1 square (1080x1080) */
+  .ratio-square {
+    width: 1080px;
+    height: 1080px;
+    padding: 64px 56px 0;
+  }
+
+  /* Top bar */
+  .topbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+  .dark-theme .brand-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+  }
+  .brand-pill img { width: 28px; height: 28px; border-radius: 7px; display: block; }
+  .step-pill {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+  }
+  .alert-theme .step-pill { background: rgba(197, 34, 31, 0.12); color: #b91c1c; }
+  .dark-theme .step-pill { background: rgba(147, 197, 253, 0.16); color: #bfdbfe; }
+
+  /* Headlines */
+  .headline {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .ratio-wide .headline { font-size: 62px; }
+  .ratio-square .headline { font-size: 56px; max-width: 920px; }
+
+  .subhead {
+    text-align: center;
+    color: #475569;
+    line-height: 1.4;
+    margin-bottom: 34px;
+  }
+  .dark-theme .subhead { color: #cbd5e1; }
+  .ratio-wide .subhead { font-size: 23px; max-width: 1180px; }
+  .ratio-square .subhead { font-size: 24px; max-width: 860px; margin-bottom: 38px; }
+
+  /* Browser frame */
+  .browser {
+    width: 100%;
+    flex: 1;
+    background: #ffffff;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 32px 80px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dark-theme .browser {
+    background: #1e1f22;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .chrome-bar {
+    height: 48px;
+    background: #f1f3f4;
+    border-bottom: 1px solid #e0e3e7;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .dark-theme .chrome-bar {
+    background: #2b2d31;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  .dots { display: flex; gap: 8px; }
+  .dots span { width: 12px; height: 12px; border-radius: 50%; }
+  .dots .r { background: #ff5f57; }
+  .dots .y { background: #febc2e; }
+  .dots .g { background: #28c840; }
+  .url-pill {
+    flex: 1;
+    max-width: 620px;
+    height: 28px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 13.5px;
+    color: #5f6368;
+  }
+  .dark-theme .url-pill {
+    background: #1f2023;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+  }
+  .chrome-bar img {
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  /* Search strip */
+  .search-bar {
+    margin: 16px 24px 12px;
+    height: 44px;
+    background: #eaf1fb;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 10px;
+    font-size: 16px;
+    color: #3c4043;
+    flex-shrink: 0;
+  }
+  .dark-theme .search-bar {
+    background: #2b2d31;
+    color: #e8eaed;
+  }
+  .query-chip {
+    background: #d3e3fd;
+    color: #174ea6;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+
+  /* Rows */
+  .rows { display: flex; flex-direction: column; flex: 1; }
+  .row {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    border-bottom: 1px solid #eef1f5;
+    color: #1f2937;
+  }
+  .ratio-wide .row {
+    grid-template-columns: 24px 200px 1fr 90px;
+    height: 66px;
+    font-size: 17px;
+  }
+  .ratio-square .row {
+    grid-template-columns: 20px 168px 1fr 78px;
+    height: 76px;
+    font-size: 16.5px;
+  }
+  .dark-theme .row {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+    color: #e8eaed;
+  }
+  .row.unread { font-weight: 700; background: #fbfcff; }
+  .dark-theme .row.unread { background: rgba(255, 255, 255, 0.03); }
+  .row.hi-alert { background: #fef2f2; box-shadow: inset 4px 0 0 #dc2626; }
+  .row.hi-filter { background: #eff6ff; box-shadow: inset 4px 0 0 #2563eb; }
+  .cb { width: 16px; height: 16px; border: 1.5px solid #9aa0a6; border-radius: 3px; }
+  .sender { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .subj { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
+  .subj-text { overflow: hidden; text-overflow: ellipsis; }
+  .snip { font-weight: 400; color: #64748b; overflow: hidden; text-overflow: ellipsis; }
+  .dark-theme .snip { color: #94a3b8; }
+  .ratio-square .snip { display: none; }
+  .time { text-align: right; font-size: 14px; color: #64748b; white-space: nowrap; }
+  .dark-theme .time { color: #94a3b8; }
+
+  /* Extension badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 27px;
+    padding: 0 10px 0 6px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: #f1f3f4;
+    border: 1px solid rgba(60, 64, 67, 0.12);
+    color: #3c4043;
+  }
+  .dark-theme .badge {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #f1f5f9;
+  }
+  .badge.vip {
+    background: #fef7e0;
+    border-color: rgba(242, 153, 0, 0.55);
+    color: #7c4a00;
+  }
+  .dark-theme .badge.vip {
+    background: rgba(251, 188, 4, 0.22);
+    border-color: rgba(251, 188, 4, 0.55);
+    color: #fde68a;
+  }
+  .badge.alert {
+    background: #fce8e6;
+    border-color: rgba(217, 48, 37, 0.55);
+    color: #a50e0e;
+  }
+  .dark-theme .badge.alert {
+    background: rgba(242, 139, 130, 0.22);
+    border-color: rgba(242, 139, 130, 0.6);
+    color: #fecaca;
+  }
+  .badge.active {
+    background: #e8f0fe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+  .mono {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Slide 4 split layout (Dark Mode + Clean Popup) */
+  .combo {
+    width: 100%;
+    flex: 1;
+    display: grid;
+    align-items: center;
+    gap: 38px;
+    padding-bottom: 48px;
+  }
+  .ratio-wide .combo { grid-template-columns: 1fr 410px; }
+  .ratio-square .combo { grid-template-columns: 1fr 370px; align-items: center; }
+
+  .dark-card {
+    background: #1e1f22;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5);
+  }
+  .dark-card .row { height: 64px; font-size: 15px; grid-template-columns: 18px 135px 1fr; padding: 0 18px; }
+  .ratio-square .dark-card .row { height: 74px; grid-template-columns: 18px 1fr; }
+  .ratio-square .dark-card .sender { display: none; }
+
+  .popup-shot {
+    background: #f6f8fc;
+    color: #1f1f1f;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pf-head { display: flex; align-items: center; justify-content: space-between; }
+  .pf-brand { display: flex; align-items: center; gap: 10px; }
+  .pf-brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .pf-brand strong { display: block; font-size: 15.5px; }
+  .pf-brand span { display: block; font-size: 11px; color: #5f6368; }
+  .pf-sw { width: 36px; height: 21px; background: #1a73e8; border-radius: 999px; position: relative; flex-shrink: 0; }
+  .pf-sw::after { content: ""; position: absolute; right: 2.5px; top: 2.5px; width: 16px; height: 16px; background: #fff; border-radius: 50%; }
+  .pf-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #eef2f8; padding: 3px; border-radius: 9px; text-align: center; font-size: 12px; font-weight: 600; color: #5f6368; }
+  .pf-tabs span { padding: 6px; border-radius: 7px; }
+  .pf-tabs .on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .pf-card { background: #fff; border: 1px solid rgba(31,31,31,0.09); border-radius: 12px; padding: 12px; }
+  .popup-shot .badge {
+    background: #eef2f8;
+    border-color: rgba(31, 31, 31, 0.08);
+    color: #1f1f1f;
+  }
+  .pf-prev { background: #f6f8fc; border: 1px solid rgba(31,31,31,0.08); border-radius: 8px; padding: 7px 9px; display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #5f6368; margin-bottom: 8px; overflow: hidden; white-space: nowrap; }
+  .pf-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef1f5; font-size: 12.5px; font-weight: 600; }
+  .pf-row:last-of-type { border-bottom: 0; }
+  .pf-row small { display: block; font-size: 10.5px; font-weight: 400; color: #5f6368; }
+  .pf-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #eef2f8; padding: 3px; border-radius: 8px; margin-top: 8px; text-align: center; font-size: 11.5px; color: #5f6368; font-weight: 600; }
+  .pf-seg span { padding: 5px; border-radius: 6px; }
+  .pf-seg .on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .pf-promo { background: #fff; border: 1px solid rgba(31,31,31,0.09); border-radius: 11px; padding: 9px 11px; display: flex; align-items: center; gap: 9px; }
+  .pf-promo-ic { width: 28px; height: 28px; border-radius: 7px; background: #e8f0fe; color: #1a73e8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pf-promo strong { display: block; font-size: 11.5px; }
+  .pf-promo small { display: block; font-size: 10px; color: #5f6368; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const slide = params.get('slide') || '1';
+const ratio = params.get('ratio') === 'square' ? 'square' : 'wide';
+const icon = '../public/icons/icon-128.png';
+
+const star = '<svg viewBox="0 0 16 16" width="13" height="13" fill="#e37400"><path d="M8 1.3l2.06 4.18 4.61.67-3.34 3.25.79 4.59L8 11.82l-4.12 2.17.79-4.59L1.33 6.15l4.61-.67L8 1.3z"/></svg>';
+const warn = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 1.5L1.2 13.5h13.6L8 1.5zm.75 9.75h-1.5v-1.5h1.5v1.5zm0-2.75h-1.5V5.5h1.5v3z"/></svg>';
+const docIcon = '<svg viewBox="0 0 20 20" width="15" height="15" fill="none"><rect x="3" y="2.5" width="14" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 7h7M6.5 10.25h7M6.5 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+const mono = (l, bg) => `<span class="mono" style="background:${bg}">${l}</span>`;
+
+const baseRows = [
+  { u: true, s: 'Stripe', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Your payout of $4,280.00 is on the way', snip: '— Arriving tomorrow', t: '10:42 AM', cls: '' },
+  { u: true, s: 'PayPal Security', b: `${warn}<span>gmail.com</span>`, sub: 'Urgent: Verify your account now', snip: '— Action required', t: '10:18 AM', cls: 'alert' },
+  { u: false, s: 'GitHub', b: `${mono('G','#24292f')}<span>github.com</span>`, sub: 'PR #48 merged into main', snip: '— All checks passed', t: '9:55 AM', cls: '' },
+  { u: true, s: 'Acme Legal', b: `${mono('A','#188038')}<span>acme.co.uk</span>${star}`, sub: 'Signed contract ready for review', snip: '— Schedule B attached', t: '9:20 AM', cls: 'vip' },
+  { u: false, s: 'Linear', b: `${mono('L','#5e6ad2')}<span>linear.app</span>`, sub: 'Cycle 28 wrapped 2 days early', snip: '— 14 issues completed', t: '8:41 AM', cls: '' },
+  { u: false, s: 'Figma', b: `${mono('F','#a259ff')}<span>figma.com</span>`, sub: 'Sarah commented on Inbox v5', snip: '— Super crisp!', t: 'Yesterday', cls: '' },
+  { u: false, s: 'Amazon Orders', b: `${mono('A','#ff9900')}<span>amazon.co.uk</span>`, sub: 'Delivered: Mechanical Keycaps', snip: '— Left near porch', t: 'Yesterday', cls: '' },
+];
+
+const renderRows = (rows) => rows.map((r) => `
+  <div class="row ${r.u ? 'unread' : ''} ${r.hi || ''}">
+    <div class="cb"></div>
+    <div class="sender">${r.s}</div>
+    <div class="subj">
+      <span class="badge ${r.cls}">${r.b}</span>
+      <span class="subj-text">${r.sub}</span>
+      <span class="snip">${r.snip}</span>
+    </div>
+    <div class="time">${r.t}</div>
+  </div>`).join('');
+
+const topbar = (step) => `
+  <div class="topbar">
+    <div class="brand-pill"><img src="${icon}" alt=""><span>Gmail Sender Icons</span></div>
+    <div class="step-pill">${step}</div>
+  </div>`;
+
+const browser = (url, searchHtml, rows) => `
+  <div class="browser">
+    <div class="chrome-bar">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="url-pill">${url}</div>
+      <img src="${icon}" alt="">
+    </div>
+    <div class="search-bar">${searchHtml}</div>
+    <div class="rows">${renderRows(rows)}</div>
+  </div>`;
+
+const stage = document.getElementById('stage');
+
+if (slide === '1') {
+  stage.innerHTML = `
+    <div class="slide ratio-${ratio}">
+      ${topbar('1 / 4 · v5.0 Rewrite')}
+      <h1 class="headline">See Who Really Sent Every Email</h1>
+      <p class="subhead">Crisp sender favicons, accurate root domains, VIP stars, and lookalike warnings right inside Gmail.</p>
+      ${browser('mail.google.com/mail/u/0/#inbox', 'Search mail', baseRows)}
+    </div>`;
+} else if (slide === '2') {
+  const alertRows = [
+    { u: true, s: 'PayPal Security', b: `${warn}<span>gmail.com</span>`, sub: 'Urgent: Your account will be suspended', snip: '— Verify password', t: '10:18 AM', cls: 'alert', hi: 'hi-alert' },
+    { u: true, s: 'Apple Support', b: `${warn}<span>xn--pple-43d.com</span>`, sub: 'Unusual sign-in attempt detected', snip: '— Confirm Apple ID', t: '9:50 AM', cls: 'alert', hi: 'hi-alert' },
+    { u: false, s: 'billing@stripe.com', b: `${warn}<span>mail-notice.xyz</span>`, sub: 'Invoice #8821 overdue — pay now', snip: '— Download PDF', t: '9:12 AM', cls: 'alert', hi: 'hi-alert' },
+    baseRows[0], baseRows[2], baseRows[3], baseRows[4],
+  ];
+  stage.innerHTML = `
+    <div class="slide alert-theme ratio-${ratio}">
+      ${topbar('2 / 4 · Always-On Protection')}
+      <h1 class="headline">Spot Impostor Senders Instantly</h1>
+      <p class="subhead">Flags punycode lookalikes, mismatched display names, and brand impersonation before you click.</p>
+      ${browser('mail.google.com/mail/u/0/#inbox', 'Search mail', alertRows)}
+    </div>`;
+} else if (slide === '3') {
+  const stripeRows = [
+    { u: true, s: 'Stripe', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Your payout of $4,280.00 is on the way', snip: '— Arriving tomorrow', t: '10:42 AM', cls: 'active', hi: 'hi-filter' },
+    { u: false, s: 'Stripe Receipts', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Receipt from Cloud Hosting ($24.00)', snip: '— Visa •••• 4242', t: 'Dec 19', cls: 'active' },
+    { u: false, s: 'Stripe Atlas', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Annual compliance reminder', snip: '— Filing window opens', t: 'Dec 15', cls: 'active' },
+    { u: false, s: 'Stripe Radar', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Weekly fraud protection summary', snip: '— 0 disputes', t: 'Dec 11', cls: 'active' },
+    { u: false, s: 'Stripe Billing', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'New Pro plan subscription paid', snip: '— Automatic invoice', t: 'Dec 08', cls: 'active' },
+    { u: false, s: 'Stripe Connect', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Monthly statement is ready', snip: '— November balance', t: 'Dec 01', cls: 'active' },
+    { u: false, s: 'Stripe Support', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Re: Payout schedule question', snip: '— Rolling payouts active', t: 'Nov 28', cls: 'active' },
+  ];
+  stage.innerHTML = `
+    <div class="slide filter-theme ratio-${ratio}">
+      ${topbar('3 / 4 · One-Click Search')}
+      <h1 class="headline">Click Any Badge to Filter That Sender</h1>
+      <p class="subhead">Instantly pull up every email from a company or domain — no typing search operators.</p>
+      ${browser('mail.google.com/mail/u/0/#search/from%3A%40stripe.com', 'Search&nbsp;<span class="query-chip">from:@stripe.com</span>', stripeRows)}
+    </div>`;
+} else if (slide === '4') {
+  const darkPreview = baseRows.slice(0, 6).map((r) => `
+    <div class="row ${r.u ? 'unread' : ''}">
+      <div class="cb"></div>
+      <div class="sender">${r.s}</div>
+      <div class="subj"><span class="badge ${r.cls}">${r.b}</span><span class="subj-text">${r.sub}</span></div>
+    </div>`).join('');
+
+  stage.innerHTML = `
+    <div class="slide dark-theme ratio-${ratio}">
+      ${topbar('4 / 4 · Simple & Fast')}
+      <h1 class="headline">3 Toggles. Dark Mode. Zero Bloat.</h1>
+      <p class="subhead">No third-party SDKs, no tracking, live updates without reloading — free for Chrome.</p>
+      <div class="combo">
+        <div class="dark-card">
+          <div class="chrome-bar">
+            <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+            <div class="url-pill">mail.google.com — Dark Mode</div>
+          </div>
+          ${darkPreview}
+        </div>
+        <div class="popup-shot">
+          <div class="pf-head">
+            <div class="pf-brand">
+              <img src="${icon}" alt="">
+              <div><strong>Gmail Sender Icons</strong><span>Instant sender clarity for Gmail</span></div>
+            </div>
+            <div class="pf-sw"></div>
+          </div>
+          <div class="pf-tabs"><span class="on">Display</span><span>VIP</span><span>Hidden</span></div>
+          <div class="pf-card">
+            <div class="pf-prev">
+              <span class="badge" style="height:21px;font-size:11.5px;padding:0 7px 0 4px;">${mono('S','#635bff')}<span>stripe.com</span></span>
+              <span>Your payout is on the way</span>
+            </div>
+            <div class="pf-row"><div>Show domain favicons<small>Crisp 2× sender logos</small></div><div class="pf-sw"></div></div>
+            <div class="pf-row"><div>Show domain text<small>e.g. amazon.co.uk</small></div><div class="pf-sw"></div></div>
+            <div class="pf-row"><div>Include free webmail<small>gmail.com, outlook.com</small></div><div class="pf-sw"></div></div>
+            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span></div>
+          </div>
+          <div class="pf-promo">
+            <span class="pf-promo-ic">${docIcon}</span>
+            <div><strong>Forms Studio</strong><small>Turn web pages or images into forms</small></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

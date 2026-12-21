@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CWS Screenshot Renderer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Google Sans", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1280px;
+    height: 800px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 56px 0;
+    background: radial-gradient(circle at 12% 10%, #e8f0fe 0%, #f6f8fc 45%, #edf2ff 100%);
+  }
+  .canvas.dark-bg {
+    background: radial-gradient(circle at 82% 14%, #1f2b48 0%, #141824 52%, #0e111a 100%);
+    color: #e8eaed;
+  }
+  .canvas.amber-bg {
+    background: radial-gradient(circle at 85% 15%, #fef3c7 0%, #fffbeb 48%, #f8fafc 100%);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(26, 115, 232, 0.12);
+    color: #1557b0;
+    margin-bottom: 14px;
+  }
+  .dark-bg .eyebrow { background: rgba(138, 180, 248, 0.18); color: #aecbfa; }
+  .amber-bg .eyebrow { background: rgba(217, 119, 6, 0.14); color: #92400e; }
+  .headline {
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #1a1f2e;
+    text-align: center;
+    line-height: 1.08;
+    margin-bottom: 10px;
+  }
+  .dark-bg .headline { color: #f8fafc; }
+  .subhead {
+    font-size: 19px;
+    color: #4b5563;
+    text-align: center;
+    margin-bottom: 32px;
+    max-width: 780px;
+  }
+  .dark-bg .subhead { color: #9aa0a6; }
+
+  /* Browser mockup frame */
+  .browser {
+    width: 1120px;
+    flex: 1;
+    background: #ffffff;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dark-bg .browser {
+    background: #1f2023;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .chrome-bar {
+    height: 44px;
+    background: #f1f3f4;
+    border-bottom: 1px solid #e0e3e7;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 14px;
+  }
+  .dark-bg .chrome-bar {
+    background: #2b2d31;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .dots .r { background: #ff5f57; }
+  .dots .y { background: #febc2e; }
+  .dots .g { background: #28c840; }
+  .url-pill {
+    flex: 1;
+    max-width: 560px;
+    height: 26px;
+    background: #ffffff;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 12.5px;
+    color: #5f6368;
+    border: 1px solid #dadce0;
+  }
+  .dark-bg .url-pill {
+    background: #1f2023;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #bdc1c6;
+  }
+  .ext-icon-bar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ext-icon-bar img { width: 20px; height: 20px; border-radius: 4px; }
+
+  /* Gmail shell */
+  .gmail-body {
+    display: grid;
+    grid-template-columns: 196px 1fr;
+    flex: 1;
+    background: #ffffff;
+  }
+  .dark-bg .gmail-body { background: #1e1f22; }
+  .sidebar {
+    background: #f6f8fc;
+    padding: 18px 12px;
+    border-right: 1px solid #eceff4;
+  }
+  .dark-bg .sidebar {
+    background: #17181b;
+    border-right-color: rgba(255, 255, 255, 0.06);
+  }
+  .compose-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #c2e7ff;
+    color: #001d35;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .dark-bg .compose-btn {
+    background: #8ab4f8;
+    color: #062e6f;
+  }
+  .nav-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #444746;
+    margin-bottom: 2px;
+  }
+  .dark-bg .nav-item { color: #c4c7c5; }
+  .nav-item.active {
+    background: #d3e3fd;
+    color: #041e49;
+    font-weight: 700;
+  }
+  .dark-bg .nav-item.active {
+    background: #2b3a55;
+    color: #d3e3fd;
+  }
+
+  .inbox-pane {
+    padding: 10px 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .search-bar {
+    margin: 2px 18px 12px;
+    height: 38px;
+    background: #eaf1fb;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 13.5px;
+    color: #3c4043;
+    gap: 10px;
+  }
+  .dark-bg .search-bar {
+    background: #2b2d31;
+    color: #e8eaed;
+  }
+  .search-bar .active-query {
+    color: #174ea6;
+    font-weight: 600;
+    background: #d3e3fd;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .dark-bg .search-bar .active-query {
+    background: rgba(138, 180, 248, 0.2);
+    color: #aecbfa;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 26px 175px 1fr 68px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    height: 50px;
+    border-bottom: 1px solid #eef1f5;
+    font-size: 13.5px;
+    color: #202124;
+  }
+  .dark-bg .row {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+    color: #e8eaed;
+  }
+  .row.unread { font-weight: 700; background: #fbfcff; }
+  .dark-bg .row.unread { background: rgba(255, 255, 255, 0.025); }
+  .row.highlight-row {
+    background: #eff6ff;
+    box-shadow: inset 3px 0 0 #1a73e8;
+  }
+  .checkbox {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #9aa0a6;
+    border-radius: 3px;
+  }
+  .sender {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subject-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .snippet {
+    font-weight: 400;
+    color: #5f6368;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dark-bg .snippet { color: #9aa0a6; }
+  .time {
+    text-align: right;
+    font-size: 12px;
+    color: #5f6368;
+  }
+  .dark-bg .time { color: #9aa0a6; }
+
+  /* Extension badges matching real styles.css */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px 0 5px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: #f1f3f4;
+    border: 1px solid rgba(60, 64, 67, 0.1);
+    color: #3c4043;
+  }
+  .dark-bg .badge {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e8eaed;
+  }
+  .badge.vip {
+    background: #fef7e0;
+    border-color: rgba(242, 153, 0, 0.55);
+    color: #7c4a00;
+  }
+  .dark-bg .badge.vip {
+    background: rgba(251, 188, 4, 0.2);
+    border-color: rgba(251, 188, 4, 0.55);
+    color: #fde293;
+  }
+  .badge.alert {
+    background: #fce8e6;
+    border-color: rgba(217, 48, 37, 0.55);
+    color: #a50e0e;
+  }
+  .dark-bg .badge.alert {
+    background: rgba(242, 139, 130, 0.22);
+    border-color: rgba(242, 139, 130, 0.6);
+    color: #fad2cf;
+  }
+  .badge.active-filter {
+    background: #e8f0fe;
+    border-color: #1a73e8;
+    color: #174ea6;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+  }
+  .badge.outline {
+    background: transparent;
+    border-color: #9aa0a6;
+  }
+  .mono {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Callout pill floating neatly */
+  .callout {
+    position: absolute;
+    background: #1a73e8;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(26, 115, 232, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .callout.danger {
+    background: #c5221f;
+    box-shadow: 0 12px 30px rgba(197, 34, 31, 0.35);
+  }
+
+  /* Split layout for popup showcase */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 410px;
+    gap: 44px;
+    align-items: center;
+    width: 1120px;
+    margin-top: 8px;
+  }
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .feat-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  }
+  .feat-card h3 { font-size: 17px; color: #111827; margin-bottom: 4px; }
+  .feat-card p { font-size: 14px; color: #4b5563; line-height: 1.45; }
+
+  .popup-frame {
+    width: 390px;
+    background: #f6f8fc;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 28px 65px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  }
+  .pf-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .pf-brand { display: flex; align-items: center; gap: 10px; }
+  .pf-brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .pf-brand h4 { font-size: 16px; color: #1f1f1f; }
+  .pf-brand span { font-size: 11.5px; color: #5f6368; }
+  .pf-switch { width: 38px; height: 22px; background: #1a73e8; border-radius: 999px; position: relative; }
+  .pf-switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; }
+  .pf-card { background: #fff; border: 1px solid rgba(31,31,31,0.08); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .pf-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; gap: 8px; }
+  .pf-stats strong { display: block; font-size: 19px; color: #1f1f1f; }
+  .pf-stats strong.red { color: #c5221f; }
+  .pf-stats small { font-size: 11px; color: #5f6368; }
+  .pf-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #eef1f5; font-size: 13px; color: #1f1f1f; font-weight: 500; }
+  .pf-row:last-child { border-bottom: 0; }
+  .pf-row small { display: block; font-weight: 400; color: #5f6368; font-size: 11px; }
+  .pf-seg { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #eef2f8; padding: 3px; border-radius: 9px; margin-top: 8px; font-size: 12px; text-align: center; color: #5f6368; }
+  .pf-seg span { padding: 6px; border-radius: 7px; font-weight: 600; }
+  .pf-seg span.on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .pf-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #eef2f8; padding: 3px; border-radius: 9px; margin-bottom: 10px; font-size: 12.5px; text-align: center; }
+  .pf-tabs span { padding: 6px; border-radius: 7px; color: #5f6368; font-weight: 600; }
+  .pf-tabs span.on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Promo tile 440x280 */
+  .promo {
+    width: 440px;
+    height: 280px;
+    background: linear-gradient(135deg, #1a73e8 0%, #2b4acb 55%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .promo::after {
+    content: "";
+    position: absolute;
+    right: -55px;
+    bottom: -55px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .promo-top { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+  .promo-top img { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .promo h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; position: relative; z-index: 1; }
+  .promo p { font-size: 14px; color: rgba(255,255,255,0.88); position: relative; z-index: 1; }
+  .promo-badges { display: flex; gap: 6px; position: relative; z-index: 1; }
+  .promo-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.96); color: #1f2937;
+    padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .promo-pill.vip { background: #fef7e0; color: #7c4a00; }
+  .promo-pill.alert { background: #fce8e6; color: #a50e0e; }
+
+  /* Marquee 1400x560 */
+  .marquee {
+    width: 1400px;
+    height: 560px;
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 52%, #1a73e8 100%);
+    color: #fff;
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    align-items: center;
+    padding: 48px 64px;
+    gap: 48px;
+    overflow: hidden;
+  }
+  .mq-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .mq-brand img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .mq-brand span { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; color: #bfdbfe; text-transform: uppercase; }
+  .marquee h1 { font-size: 52px; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; margin-bottom: 18px; }
+  .marquee p { font-size: 20px; line-height: 1.45; color: #dbeafe; margin-bottom: 26px; }
+  .mq-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mq-chip { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .mq-card {
+    background: #ffffff;
+    color: #1f2937;
+    border-radius: 18px;
+    padding: 14px 0;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+  .mq-card .row { grid-template-columns: 20px 138px 1fr 72px; height: 56px; font-size: 14px; }
+  .mq-card .time { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const icon = '../public/icons/icon-128.png';
+const star = '<svg viewBox="0 0 16 16" width="12" height="12" fill="#e37400"><path d="M8 1.3l2.06 4.18 4.61.67-3.34 3.25.79 4.59L8 11.82l-4.12 2.17.79-4.59L1.33 6.15l4.61-.67L8 1.3z"/></svg>';
+const warn = '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M8 1.5L1.2 13.5h13.6L8 1.5zm.75 9.75h-1.5v-1.5h1.5v1.5zm0-2.75h-1.5V5.5h1.5v3z"/></svg>';
+
+function mono(letter, bg) {
+  return `<span class="mono" style="background:${bg}">${letter}</span>`;
+}
+
+const sampleRows = [
+  { u: true, s: 'Stripe', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Your payout of $4,280.00 is on the way', snip: '— Arriving in your bank account tomorrow', t: '10:42 AM', cls: '' },
+  { u: true, s: 'PayPal Security', b: `${warn}<span>gmail.com</span>`, sub: 'Urgent: Verify your account now', snip: '— Action required within 24 hours to avoid lock', t: '10:18 AM', cls: 'alert' },
+  { u: false, s: 'GitHub', b: `${mono('G','#24292f')}<span>github.com</span>`, sub: '[digitalinspiration/gmail-icons] PR #48 merged', snip: '— All checks passed on main branch', t: '9:55 AM', cls: '' },
+  { u: true, s: 'Acme Legal', b: `${mono('A','#188038')}<span>acme.co.uk</span>${star}`, sub: 'Signed contract ready for review', snip: '— Please confirm the attached schedule B', t: '9:20 AM', cls: 'vip' },
+  { u: false, s: 'Linear', b: `${mono('L','#5e6ad2')}<span>linear.app</span>`, sub: 'Weekly digest: 14 issues completed', snip: '— Cycle 28 wrapped up 2 days early', t: '8:41 AM', cls: '' },
+  { u: false, s: 'Figma', b: `${mono('F','#a259ff')}<span>figma.com</span>`, sub: 'Sarah commented on Inbox Redesign', snip: '— Looks super crisp in both themes!', t: 'Yesterday', cls: '' },
+  { u: false, s: 'Amazon Orders', b: `${mono('A','#ff9900')}<span>amazon.co.uk</span>`, sub: 'Delivered: Mechanical Keycap Set', snip: '— Left near the front porch', t: 'Yesterday', cls: '' },
+  { u: false, s: 'Notion Team', b: `${mono('N','#111827')}<span>notion.so</span>`, sub: 'Q1 Product Roadmap updated', snip: '— 3 new milestones added by Amit', t: 'Dec 19', cls: '' },
+];
+
+function renderRows(rows, dark = false) {
+  return rows.map((r) => `
+    <div class="row ${r.u ? 'unread' : ''} ${r.hi ? 'highlight-row' : ''}">
+      <div class="checkbox"></div>
+      <div class="sender">${r.s}</div>
+      <div class="subject-cell">
+        <span class="badge ${r.cls} ${r.outline ? 'outline' : ''}">${r.b}</span>
+        <span>${r.sub}</span>
+        <span class="snippet">${r.snip}</span>
+      </div>
+      <div class="time">${r.t}</div>
+    </div>
+  `).join('');
+}
+
+function browserShell(url, searchHtml, rowsHtml, dark = false) {
+  return `
+    <div class="browser">
+      <div class="chrome-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-pill">${url}</div>
+        <div class="ext-icon-bar"><img src="${icon}" alt=""></div>
+      </div>
+      <div class="gmail-body">
+        <aside class="sidebar">
+          <div class="compose-btn">Compose</div>
+          <div class="nav-item active"><span>Inbox</span><span>12</span></div>
+          <div class="nav-item"><span>Starred</span></div>
+          <div class="nav-item"><span>Snoozed</span></div>
+          <div class="nav-item"><span>Sent</span></div>
+          <div class="nav-item"><span>Drafts</span><span>3</span></div>
+        </aside>
+        <div class="inbox-pane">
+          <div class="search-bar">${searchHtml}</div>
+          ${rowsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+const slide = new URLSearchParams(location.search).get('slide') || '1';
+const stage = document.getElementById('stage');
+
+if (slide === '1') {
+  stage.innerHTML = `
+    <div class="canvas">
+      <div class="eyebrow">Gmail Sender Icons v5.0</div>
+      <h1 class="headline">See Who Really Sent Every Email</h1>
+      <p class="subhead">Crisp sender favicons, accurate root domains, VIP stars, and lookalike phishing warnings right inside Gmail.</p>
+      ${browserShell('https://mail.google.com/mail/u/0/#inbox', 'Search mail', renderRows(sampleRows))}
+    </div>`;
+} else if (slide === '2') {
+  const alertRows = [
+    { u: true, s: 'PayPal Security', b: `${warn}<span>gmail.com</span>`, sub: 'Urgent: Your account will be suspended', snip: '— Click here to verify your password now', t: '10:18 AM', cls: 'alert', hi: true },
+    { u: true, s: 'Apple Support', b: `${warn}<span>xn--pple-43d.com</span>`, sub: 'Unusual sign-in attempt detected', snip: '— Confirm your Apple ID billing details', t: '9:50 AM', cls: 'alert', hi: true },
+    { u: false, s: 'billing@stripe.com', b: `${warn}<span>mail-notice.xyz</span>`, sub: 'Invoice #8821 overdue — pay immediately', snip: '— Download attached invoice PDF', t: '9:12 AM', cls: 'alert', hi: true },
+    ...sampleRows.filter((_, i) => i === 0 || i === 2 || i === 4 || i === 5 || i === 6),
+  ];
+  stage.innerHTML = `
+    <div class="canvas amber-bg">
+      <div class="eyebrow" style="background:rgba(197,34,31,0.12);color:#a50e0e;">Built-in Phishing Protection</div>
+      <h1 class="headline">Spot Impostor Senders Before You Click</h1>
+      <p class="subhead">Automatically flags punycode lookalikes, mismatched display names, and brand impersonation right in your inbox.</p>
+      ${browserShell('https://mail.google.com/mail/u/0/#inbox', 'Search mail', renderRows(alertRows))}
+      <div class="callout danger" style="top:292px;right:92px;">${warn} Flagged: Lookalike &amp; spoofed sender</div>
+    </div>`;
+} else if (slide === '3') {
+  const filteredRows = [
+    { u: true, s: 'Stripe', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Your payout of $4,280.00 is on the way', snip: '— Arriving in your bank account tomorrow', t: '10:42 AM', cls: 'active-filter', hi: true },
+    { u: false, s: 'Stripe Receipts', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Receipt from Cloud Hosting ($24.00)', snip: '— Payment succeeded via Visa •••• 4242', t: 'Dec 19', cls: 'active-filter' },
+    { u: false, s: 'Stripe Atlas', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Annual compliance reminder', snip: '— Your filing window opens next month', t: 'Dec 15', cls: 'active-filter' },
+    { u: false, s: 'Stripe Radar', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Weekly fraud protection summary', snip: '— 0 disputes this week', t: 'Dec 11', cls: 'active-filter' },
+    { u: false, s: 'Stripe Billing', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'New customer subscribed to Pro plan', snip: '— Invoice paid automatically', t: 'Dec 08', cls: 'active-filter' },
+    { u: false, s: 'Stripe Connect', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Monthly statement is ready', snip: '— View November balance breakdown', t: 'Dec 01', cls: 'active-filter' },
+    { u: false, s: 'Stripe Support', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'Re: Payout schedule question', snip: '— Happy to help! Rolling payouts are active.', t: 'Nov 28', cls: 'active-filter' },
+    { u: false, s: 'Stripe Digest', b: `${mono('S','#635bff')}<span>stripe.com</span>`, sub: 'What is new in Stripe Dashboard', snip: '— Faster invoice exports and tax reports', t: 'Nov 22', cls: 'active-filter' },
+  ];
+  stage.innerHTML = `
+    <div class="canvas">
+      <div class="eyebrow">One-Click Filtering &amp; VIP Stars</div>
+      <h1 class="headline">Click Any Badge to Filter That Sender</h1>
+      <p class="subhead">Instantly pull up every conversation from a company or domain with one click — no typing search operators.</p>
+      ${browserShell('https://mail.google.com/mail/u/0/#search/from%3A%40stripe.com', 'Search:&nbsp;<span class="active-query">from:@stripe.com</span>', renderRows(filteredRows))}
+      <div class="callout" style="top:284px;right:92px;padding:8px 14px;font-size:12.5px;">Click badge → Instant domain search</div>
+    </div>`;
+} else if (slide === '4') {
+  stage.innerHTML = `
+    <div class="canvas">
+      <div class="eyebrow">Live Customization · Zero Reloads</div>
+      <h1 class="headline">Customize Everything in Seconds</h1>
+      <p class="subhead">Every toggle updates Gmail immediately. Manage VIP stars, hidden domains, and badge styles with full dark-mode support.</p>
+      <div class="split">
+        <div class="feature-list">
+          <div class="feat-card">
+            <h3>3 Clean Badge Styles</h3>
+            <p>Switch between Subtle pills, crisp Outlines, or ultra-minimal text labels that match Gmail's native typography.</p>
+          </div>
+          <div class="feat-card">
+            <h3>VIP Stars &amp; Hidden Domains</h3>
+            <p>Highlight important clients in warm amber and silence noisy senders with one-click suggestions from your open inbox.</p>
+          </div>
+          <div class="feat-card">
+            <h3>100% Local &amp; Lightweight</h3>
+            <p>No third-party inbox SDKs, no tracking, no analytics, and zero email content ever leaves your browser.</p>
+          </div>
+        </div>
+        <div class="popup-frame">
+          <div class="pf-header">
+            <div class="pf-brand">
+              <img src="${icon}" alt="">
+              <div><h4>Gmail Sender Icons</h4><span>Instant sender clarity for Gmail</span></div>
+            </div>
+            <div class="pf-switch"></div>
+          </div>
+          <div class="pf-tabs">
+            <span class="on">Display</span><span>VIP</span><span>Hidden</span>
+          </div>
+          <div class="pf-card">
+            <div style="background:#f6f8fc;border:1px solid rgba(31,31,31,0.08);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:6px;margin-bottom:8px;overflow:hidden;white-space:nowrap;">
+              <span class="badge">${mono('S','#635bff')}<span>stripe.com</span></span>
+              <span style="font-size:11.5px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;">Your payout is on the way</span>
+            </div>
+            <div class="pf-row"><div>Show domain favicons<small>Crisp 2× sender logos</small></div><div class="pf-switch"></div></div>
+            <div class="pf-row"><div>Show domain text<small>e.g. amazon.co.uk</small></div><div class="pf-switch"></div></div>
+            <div class="pf-row"><div>Include free webmail<small>gmail.com, outlook.com, etc.</small></div><div class="pf-switch"></div></div>
+            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span></div>
+          </div>
+          <div style="text-align:center;font-size:10.5px;color:#5f6368;margin-top:8px;">v5.0 · No tracking · Emails stay private</div>
+        </div>
+      </div>
+    </div>`;
+} else if (slide === '5') {
+  stage.innerHTML = `
+    <div class="canvas dark-bg">
+      <div class="eyebrow">Automatic Theme Detection</div>
+      <h1 class="headline">Looks Native in Gmail Dark Mode</h1>
+      <p class="subhead">Badges, VIP stars, and warning colors automatically adapt to light and dark themes with crisp WCAG contrast.</p>
+      ${browserShell('https://mail.google.com/mail/u/0/#inbox', 'Search mail', renderRows(sampleRows, true), true)}
+    </div>`;
+} else if (slide === 'promo') {
+  document.documentElement.style.width = '440px';
+  document.documentElement.style.height = '280px';
+  document.body.style.width = '440px';
+  document.body.style.height = '280px';
+  stage.innerHTML = `
+    <div class="promo">
+      <div class="promo-top">
+        <img src="${icon}" alt="">
+        <span style="font-size:13px;font-weight:700;letter-spacing:0.04em;opacity:0.9;text-transform:uppercase;">Digital Inspiration</span>
+      </div>
+      <div>
+        <h2>Gmail Sender Icons</h2>
+        <p style="margin-top:6px;">Sender favicons, VIP highlights, click-to-filter &amp; phishing warnings.</p>
+      </div>
+      <div class="promo-badges">
+        <span class="promo-pill">${mono('S','#635bff')} stripe.com</span>
+        <span class="promo-pill vip">${mono('A','#188038')} acme.co.uk ${star}</span>
+        <span class="promo-pill alert">${warn} gmail.com</span>
+      </div>
+    </div>`;
+} else if (slide === 'marquee') {
+  document.documentElement.style.width = '1400px';
+  document.documentElement.style.height = '560px';
+  document.body.style.width = '1400px';
+  document.body.style.height = '560px';
+  stage.innerHTML = `
+    <div class="marquee">
+      <div>
+        <div class="mq-brand">
+          <img src="${icon}" alt="">
+          <span>Digital Inspiration</span>
+        </div>
+        <h1>Know Who Really Sent Every Email</h1>
+        <p>Gmail Sender Icons puts crisp company favicons, true root domains, VIP stars, and spoof warnings right next to every subject line.</p>
+        <div class="mq-pills">
+          <span class="mq-chip">Click-to-filter</span>
+          <span class="mq-chip">Lookalike alerts</span>
+          <span class="mq-chip">VIP highlights</span>
+          <span class="mq-chip">Light &amp; dark mode</span>
+        </div>
+      </div>
+      <div class="mq-card">
+        ${renderRows(sampleRows.slice(0, 7))}
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

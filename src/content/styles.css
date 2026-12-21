@@ -1,0 +1,211 @@
+/* Gmail Sender Icons v5 — Zero-JS-overhead, theme-aware, namespaced styles */
+
+.gsi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-right: 6px;
+  padding: 1px 6px 1px 4px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  font-family: "Google Sans", Roboto, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: inherit;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+}
+
+.gsi-badge.gsi-icon-only {
+  padding: 1px;
+  width: 18px;
+  justify-content: center;
+  gap: 0;
+}
+
+/* Light theme surface tokens */
+.gsi-badge.gsi-light.gsi-style-subtle {
+  background-color: #f1f3f4;
+  border-color: rgba(60, 64, 67, 0.08);
+  color: #3c4043;
+}
+
+.gsi-badge.gsi-light.gsi-style-outline {
+  background-color: transparent;
+  border-color: #dadce0;
+  color: #3c4043;
+}
+
+.gsi-badge.gsi-light.gsi-style-plain {
+  background-color: transparent;
+  border-color: transparent;
+  color: #5f6368;
+  padding-inline: 2px;
+}
+
+/* Dark theme surface tokens */
+.gsi-badge.gsi-dark.gsi-style-subtle {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e8eaed;
+}
+
+.gsi-badge.gsi-dark.gsi-style-outline {
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #e8eaed;
+}
+
+.gsi-badge.gsi-dark.gsi-style-plain {
+  background-color: transparent;
+  border-color: transparent;
+  color: #bdc1c6;
+  padding-inline: 2px;
+}
+
+/* Interactive click-to-filter states */
+.gsi-badge.gsi-clickable {
+  cursor: pointer;
+}
+
+.gsi-badge.gsi-clickable:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 1px;
+}
+
+.gsi-badge.gsi-light.gsi-clickable:hover {
+  background-color: #e8f0fe;
+  border-color: rgba(26, 115, 232, 0.35);
+  color: #174ea6;
+}
+
+.gsi-badge.gsi-dark.gsi-clickable:hover {
+  background-color: rgba(138, 180, 248, 0.2);
+  border-color: rgba(138, 180, 248, 0.45);
+  color: #aecbfa;
+}
+
+.gsi-badge.gsi-clickable:active {
+  transform: scale(0.97);
+}
+
+/* VIP domain highlight */
+.gsi-badge.gsi-light.gsi-vip {
+  background-color: #fef7e0;
+  border-color: rgba(242, 153, 0, 0.45);
+  color: #7c4a00;
+  font-weight: 600;
+}
+
+.gsi-badge.gsi-dark.gsi-vip {
+  background-color: rgba(251, 188, 4, 0.18);
+  border-color: rgba(251, 188, 4, 0.5);
+  color: #fde293;
+  font-weight: 600;
+}
+
+.gsi-badge.gsi-light.gsi-vip.gsi-clickable:hover {
+  background-color: #feefc3;
+  border-color: #f29900;
+}
+
+.gsi-badge.gsi-dark.gsi-vip.gsi-clickable:hover {
+  background-color: rgba(251, 188, 4, 0.28);
+}
+
+/* Lookalike / spoofing security warning */
+.gsi-badge.gsi-light.gsi-alert {
+  background-color: #fce8e6;
+  border-color: rgba(217, 48, 37, 0.45);
+  color: #a50e0e;
+  font-weight: 600;
+}
+
+.gsi-badge.gsi-dark.gsi-alert {
+  background-color: rgba(242, 139, 130, 0.18);
+  border-color: rgba(242, 139, 130, 0.55);
+  color: #fad2cf;
+  font-weight: 600;
+}
+
+/* Favicon image */
+.gsi-favicon {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Fallback monogram circle when Google returns its 16px grey globe */
+.gsi-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.gsi-domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gsi-icon-svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.gsi-icon-star {
+  color: #e37400;
+}
+
+.gsi-dark .gsi-icon-star {
+  color: #fdd663;
+}
+
+.gsi-icon-alert {
+  color: #c5221f;
+}
+
+.gsi-dark .gsi-icon-alert {
+  color: #f28b82;
+}
+
+@media (forced-colors: active) {
+  .gsi-badge {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: Canvas;
+  }
+  .gsi-badge.gsi-alert {
+    border-style: dashed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsi-badge {
+    transition: none;
+  }
+}
