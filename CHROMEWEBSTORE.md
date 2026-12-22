@@ -22,7 +22,7 @@ FEATURES
 • VIP Highlights — Star important domains so they stand out in warm amber across your inbox
 • Hidden Domain List — Silence badges for noisy or frequent domains you do not want labeled
 • Quick Inbox Suggestions — Add VIP or hidden domains with one click from senders currently visible in your inbox
-• Live Customization — Toggle icons, text, free webmail visibility, and 3 badge styles (Subtle, Outline, Minimal) with instant updates and no page reload required
+• Live Customization — Toggle icons, text, free webmail visibility, and 4 badge styles (Subtle, Outline, Minimal, High contrast) with instant updates and no page reload required
 • Automatic Light & Dark Mode — Badges, VIP stars, and warnings adapt seamlessly to your Gmail theme
 
 HOW TO USE

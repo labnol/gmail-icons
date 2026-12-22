@@ -71,18 +71,18 @@ export function extractDomainInfo(email: string): DomainInfo | null {
  * Produces a deterministic, accessible monogram badge color for a domain
  * when a real favicon is unavailable or returns Google's generic grey globe.
  */
-const MONOGRAM_PALETTE: readonly string[] = [
-  '#1a73e8', // Blue
+export const MONOGRAM_PALETTE = [
+  '#1967d2', // Blue
   '#d93025', // Coral red
   '#188038', // Emerald
-  '#e37400', // Amber
+  '#b06000', // Amber
   '#8430ce', // Violet
   '#007b83', // Teal
   '#c5221f', // Crimson
   '#3949ab', // Indigo
   '#0b8043', // Forest
   '#ad1457', // Magenta
-];
+] as const;
 
 export function getMonogramStyle(domain: string): { letter: string; background: string } {
   const clean = domain.trim().toLowerCase();
@@ -95,7 +95,7 @@ export function getMonogramStyle(domain: string): { letter: string; background: 
   const index = Math.abs(hash) % MONOGRAM_PALETTE.length;
   return {
     letter,
-    background: MONOGRAM_PALETTE[index] ?? '#1a73e8',
+    background: MONOGRAM_PALETTE[index] ?? MONOGRAM_PALETTE[0],
   };
 }
 

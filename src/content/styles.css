@@ -77,8 +77,10 @@
 }
 
 /* Interactive click-to-filter states */
-.gsi-badge.gsi-clickable {
-  cursor: pointer;
+/* !important and the child selector so Gmail's row styles can't swap in the default arrow cursor */
+.gsi-badge.gsi-clickable,
+.gsi-badge.gsi-clickable * {
+  cursor: pointer !important;
 }
 
 .gsi-badge.gsi-clickable:focus-visible {
@@ -86,13 +88,21 @@
   outline-offset: 1px;
 }
 
-.gsi-badge.gsi-light.gsi-clickable:hover {
+.gsi-badge.gsi-dark.gsi-clickable:focus-visible {
+  outline-color: #8ab4f8;
+}
+
+.gsi-badge.gsi-style-contrast.gsi-clickable:focus-visible {
+  outline-color: currentColor;
+}
+
+.gsi-badge.gsi-light.gsi-clickable:not(.gsi-style-contrast):hover {
   background-color: #e8f0fe;
   border-color: rgba(26, 115, 232, 0.35);
   color: #174ea6;
 }
 
-.gsi-badge.gsi-dark.gsi-clickable:hover {
+.gsi-badge.gsi-dark.gsi-clickable:not(.gsi-style-contrast):hover {
   background-color: rgba(138, 180, 248, 0.2);
   border-color: rgba(138, 180, 248, 0.45);
   color: #aecbfa;
@@ -117,12 +127,12 @@
   font-weight: 600;
 }
 
-.gsi-badge.gsi-light.gsi-vip.gsi-clickable:hover {
+.gsi-badge.gsi-light.gsi-vip.gsi-clickable:not(.gsi-style-contrast):hover {
   background-color: #feefc3;
   border-color: #f29900;
 }
 
-.gsi-badge.gsi-dark.gsi-vip.gsi-clickable:hover {
+.gsi-badge.gsi-dark.gsi-vip.gsi-clickable:not(.gsi-style-contrast):hover {
   background-color: rgba(251, 188, 4, 0.28);
 }
 
@@ -139,6 +149,62 @@
   border-color: rgba(242, 139, 130, 0.55);
   color: #fad2cf;
   font-weight: 600;
+}
+
+/* High contrast: black/white text; VIP and alerts differ by border shape and icon, not hue */
+.gsi-badge.gsi-light.gsi-style-contrast,
+.gsi-badge.gsi-light.gsi-style-contrast.gsi-vip,
+.gsi-badge.gsi-light.gsi-style-contrast.gsi-alert {
+  background-color: #ffffff;
+  border-color: #000000;
+  color: #000000;
+  font-weight: 600;
+}
+
+.gsi-badge.gsi-dark.gsi-style-contrast,
+.gsi-badge.gsi-dark.gsi-style-contrast.gsi-vip,
+.gsi-badge.gsi-dark.gsi-style-contrast.gsi-alert {
+  background-color: #000000;
+  border-color: #ffffff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.gsi-badge.gsi-style-contrast.gsi-vip,
+.gsi-badge.gsi-style-contrast.gsi-alert {
+  border-width: 2px;
+  padding-block: 0;
+}
+
+.gsi-badge.gsi-style-contrast.gsi-alert {
+  border-style: dashed;
+}
+
+/* Keep dark transparent favicons (e.g. GitHub, Apple, Notion) visible on pure black */
+.gsi-badge.gsi-dark.gsi-style-contrast .gsi-favicon {
+  background-color: #ffffff;
+  padding: 1px;
+  box-sizing: border-box;
+}
+
+/* 2px borders leave no room for padding around the icon inside the 18px square */
+.gsi-badge.gsi-style-contrast.gsi-icon-only.gsi-alert {
+  padding: 0;
+}
+
+/* Icon-only VIP holds both the favicon and the star, so it can't be an 18px square */
+.gsi-badge.gsi-icon-only.gsi-vip:not(.gsi-alert) {
+  width: auto;
+  gap: 2px;
+  padding-inline: 2px;
+}
+
+.gsi-badge.gsi-style-contrast.gsi-clickable:hover .gsi-domain {
+  text-decoration: underline;
+}
+
+.gsi-badge.gsi-style-contrast.gsi-clickable.gsi-icon-only:hover {
+  box-shadow: 0 0 0 1px currentColor;
 }
 
 /* Favicon image */
@@ -160,7 +226,7 @@
   height: 13px;
   border-radius: 3px;
   color: #ffffff;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
   flex-shrink: 0;
@@ -178,7 +244,7 @@
 }
 
 .gsi-icon-star {
-  color: #e37400;
+  color: #9a5200;
 }
 
 .gsi-dark .gsi-icon-star {
@@ -191,6 +257,11 @@
 
 .gsi-dark .gsi-icon-alert {
   color: #f28b82;
+}
+
+.gsi-style-contrast .gsi-icon-star,
+.gsi-style-contrast .gsi-icon-alert {
+  color: inherit;
 }
 
 @media (forced-colors: active) {

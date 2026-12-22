@@ -14,7 +14,7 @@
 - **VIP stars & hidden domains** — Pin important domains in warm amber and silence noisy senders with one-click suggestions from your open inbox.
 - **Live updates, zero reloads** — Every setting change updates Gmail immediately and syncs across Chrome.
 - **Automatic dark mode** — Matches Gmail's light or dark theme automatically with accessible contrast.
-- **Redesigned popup UI** — Live badge preview, Display/VIP/Hidden tabs with contextual counts, and 3 badge styles (`Subtle`, `Outline`, `Minimal`).
+- **Redesigned popup UI** — Live badge preview, Display/VIP/Hidden tabs with contextual counts, and 4 badge styles (`Subtle`, `Outline`, `Minimal`, `High contrast`).
 
 ## Development
 

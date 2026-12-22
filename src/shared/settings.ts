@@ -1,4 +1,5 @@
-export type PillStyle = 'subtle' | 'outline' | 'plain';
+export const PILL_STYLES = ['subtle', 'outline', 'plain', 'contrast'] as const;
+export type PillStyle = (typeof PILL_STYLES)[number];
 
 export interface ExtensionSettings {
   enabled: boolean;
@@ -63,12 +64,15 @@ export function normalizeDomainList(list: readonly string[]): string[] {
   return Array.from(seen);
 }
 
+function isPillStyle(value: unknown): value is PillStyle {
+  return typeof value === 'string' && (PILL_STYLES as readonly string[]).includes(value);
+}
+
 /** Normalizes raw storage data and maps legacy v4 keys (`icons`, `text`). */
 export function sanitizeSettings(raw: Partial<Record<string, unknown>>): ExtensionSettings {
-  const pillStyle: PillStyle =
-    raw.pillStyle === 'subtle' || raw.pillStyle === 'outline' || raw.pillStyle === 'plain'
-      ? raw.pillStyle
-      : DEFAULT_SETTINGS.pillStyle;
+  const pillStyle: PillStyle = isPillStyle(raw.pillStyle)
+    ? raw.pillStyle
+    : DEFAULT_SETTINGS.pillStyle;
 
   const readDomainList = (value: unknown): string[] =>
     Array.isArray(value)

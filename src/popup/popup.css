@@ -25,6 +25,10 @@
   --toast-bg-dark: #e8eaed;
   --toast-text-light: #ffffff;
   --toast-text-dark: #1f1f1f;
+  --contrast-bg-light: #ffffff;
+  --contrast-bg-dark: #000000;
+  --contrast-fg-light: #000000;
+  --contrast-fg-dark: #ffffff;
 
   --bg: var(--bg-light);
   --surface: var(--surface-light);
@@ -39,6 +43,8 @@
   --vip-text: var(--vip-text-light);
   --toast-bg: var(--toast-bg-light);
   --toast-text: var(--toast-text-light);
+  --contrast-bg: var(--contrast-bg-light);
+  --contrast-fg: var(--contrast-fg-light);
 
   color-scheme: light dark;
 }
@@ -58,6 +64,8 @@
     --vip-text: var(--vip-text-dark);
     --toast-bg: var(--toast-bg-dark);
     --toast-text: var(--toast-text-dark);
+    --contrast-bg: var(--contrast-bg-dark);
+    --contrast-fg: var(--contrast-fg-dark);
   }
 }
 
@@ -76,6 +84,8 @@
     --vip-text: light-dark(var(--vip-text-light), var(--vip-text-dark));
     --toast-bg: light-dark(var(--toast-bg-light), var(--toast-bg-dark));
     --toast-text: light-dark(var(--toast-text-light), var(--toast-text-dark));
+    --contrast-bg: light-dark(var(--contrast-bg-light), var(--contrast-bg-dark));
+    --contrast-fg: light-dark(var(--contrast-fg-light), var(--contrast-fg-dark));
   }
 }
 
@@ -335,6 +345,13 @@ body {
   padding-inline: 2px;
 }
 
+.preview-badge.style-contrast {
+  background: var(--contrast-bg);
+  border-color: var(--contrast-fg);
+  color: var(--contrast-fg);
+  font-weight: 600;
+}
+
 .preview-badge.is-disabled {
   opacity: 0.35;
 }
@@ -355,7 +372,7 @@ body {
   border-radius: 3px;
   background: #635bff;
   color: #ffffff;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -424,7 +441,7 @@ body {
 .segmented {
   clear: both;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, auto);
   gap: 4px;
   background: var(--surface-muted);
   padding: 3px;
@@ -439,7 +456,8 @@ body {
   padding: 5px 6px;
   border-radius: 6px;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   color: var(--text-muted);
 }
@@ -455,7 +473,6 @@ body {
 .seg-option:has(input:checked) {
   background: var(--surface);
   color: var(--text);
-  font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
