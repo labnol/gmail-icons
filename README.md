@@ -23,7 +23,7 @@ npm install
 npm test          # Run Vitest unit tests
 npm run build     # Type-check and build dist/ (development)
 npm run build:prod # Type-check and build minified dist/ (production)
-npm run zip       # Build production + create release/gmail-sender-icons-v5.0.0.zip
+npm run zip       # Build production + create release/gmail-sender-icons-v5.1.0.zip
 npm run icons     # Regenerate crisp 16/32/48/128 PNG icons
 ```
 
