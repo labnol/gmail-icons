@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Gmail Sender Icons
 
-> Last Updated: 2026-12-21
+> Last Updated: 2026-12-22
 
 ## Store Listing
 
@@ -22,7 +22,7 @@ FEATURES
 • VIP Highlights — Star important domains so they stand out in warm amber across your inbox
 • Hidden Domain List — Silence badges for noisy or frequent domains you do not want labeled
 • Quick Inbox Suggestions — Add VIP or hidden domains with one click from senders currently visible in your inbox
-• Live Customization — Toggle icons, text, free webmail visibility, and 3 badge styles (Subtle, Outline, Minimal) with instant updates and no page reload required
+• Live Customization — Toggle icons, text, free webmail visibility, and 4 badge styles (Subtle, Outline, Minimal, High contrast) with instant updates and no page reload required
 • Automatic Light & Dark Mode — Badges, VIP stars, and warnings adapt seamlessly to your Gmail theme
 
 HOW TO USE
@@ -41,6 +41,8 @@ PERMISSIONS
 SUPPORT
 Developed by Digital Inspiration (https://digitalinspiration.com/).
 For questions, feedback, or bug reports, email amit@labnol.org or visit https://github.com/labnol/gmail-icons.
+
+Version 5.1.0 — Added a monochrome High contrast badge style with WCAG AA monogram and VIP star contrast improvements, dark-mode favicon visibility backing, icon-only VIP sizing, and reliable pointer cursors over Gmail rows.
 
 Version 5.0.0 — Complete rewrite with live updates without reloading, accurate root-domain detection for international domains, click-to-filter badges, VIP highlights, hidden domains, lookalike phishing warnings, smart monogram fallbacks, automatic dark mode, and a redesigned settings popup.
 
@@ -164,7 +166,8 @@ If you have any questions about this privacy policy, email amit@labnol.org.
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 5.0.0 | 2026-12-21 | Complete rewrite removing InboxSDK, Webpack, and unused permissions; added live updates without reload, Public Suffix List root-domain parsing, smart monogram fallbacks, lookalike/spoofing alerts, click-to-filter badges, VIP stars, hidden domains, dark mode, redesigned popup UI, and crisp multi-size PNG icons. | Draft |
+| 5.1.0 | 2026-12-22 | Added monochrome High contrast badge style (light & dark), WCAG AA contrast improvements for monogram colors and VIP stars, dark-mode favicon backing, icon-only VIP sizing, focus ring refinements, and reliable pointer cursor handling. | Draft |
+| 5.0.0 | 2026-12-21 | Complete rewrite removing InboxSDK, Webpack, and unused permissions; added live updates without reload, Public Suffix List root-domain parsing, smart monogram fallbacks, lookalike/spoofing alerts, click-to-filter badges, VIP stars, hidden domains, dark mode, redesigned popup UI, and crisp multi-size PNG icons. | Published |
 | 4.0 | — | Legacy InboxSDK v2 release with basic icon/text toggles and reload-required settings. | Published |
 
 ---
@@ -172,7 +175,7 @@ If you have any questions about this privacy policy, email amit@labnol.org.
 ## Review Notes
 
 ### Packaging
-- Upload package: `release/gmail-sender-icons-v5.0.0.zip` (generated via `npm run zip`).
+- Upload package: `release/gmail-sender-icons-v5.1.0.zip` (generated via `npm run zip`).
 - Excludes `.git/`, `node_modules/`, `src/`, `tests/`, `scripts/`, `store-assets/`, `*.map`, `CHROMEWEBSTORE.md`, and `README.md`.
 - Note on legacy v4 migration: Users upgrading from v4 (`icons`, `text` keys in synced storage) are automatically migrated to v5 settings on update.
 

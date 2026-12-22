@@ -390,8 +390,8 @@
   .pf-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #eef1f5; font-size: 13px; color: #1f1f1f; font-weight: 500; }
   .pf-row:last-child { border-bottom: 0; }
   .pf-row small { display: block; font-weight: 400; color: #5f6368; font-size: 11px; }
-  .pf-seg { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #eef2f8; padding: 3px; border-radius: 9px; margin-top: 8px; font-size: 12px; text-align: center; color: #5f6368; }
-  .pf-seg span { padding: 6px; border-radius: 7px; font-weight: 600; }
+  .pf-seg { display: grid; grid-template-columns: repeat(4, auto); gap: 3px; background: #eef2f8; padding: 3px; border-radius: 9px; margin-top: 8px; font-size: 11.5px; text-align: center; color: #5f6368; }
+  .pf-seg span { padding: 6px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
   .pf-seg span.on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
   .pf-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #eef2f8; padding: 3px; border-radius: 9px; margin-bottom: 10px; font-size: 12.5px; text-align: center; }
   .pf-tabs span { padding: 6px; border-radius: 7px; color: #5f6368; font-weight: 600; }
@@ -583,8 +583,8 @@ if (slide === '1') {
       <div class="split">
         <div class="feature-list">
           <div class="feat-card">
-            <h3>3 Clean Badge Styles</h3>
-            <p>Switch between Subtle pills, crisp Outlines, or ultra-minimal text labels that match Gmail's native typography.</p>
+            <h3>4 Clean Badge Styles</h3>
+            <p>Switch between Subtle pills, crisp Outlines, Minimal labels, or a monochrome High contrast mode for maximum legibility.</p>
           </div>
           <div class="feat-card">
             <h3>VIP Stars &amp; Hidden Domains</h3>
@@ -614,7 +614,7 @@ if (slide === '1') {
             <div class="pf-row"><div>Show domain favicons<small>Crisp 2× sender logos</small></div><div class="pf-switch"></div></div>
             <div class="pf-row"><div>Show domain text<small>e.g. amazon.co.uk</small></div><div class="pf-switch"></div></div>
             <div class="pf-row"><div>Include free webmail<small>gmail.com, outlook.com, etc.</small></div><div class="pf-switch"></div></div>
-            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span></div>
+            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span><span>High contrast</span></div>
           </div>
           <div style="text-align:center;font-size:10.5px;color:#5f6368;margin-top:8px;">v5.0 · No tracking · Emails stay private</div>
         </div>

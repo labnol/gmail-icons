@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildFaviconUrl, extractDomainInfo, getMonogramStyle } from '../src/shared/domain';
+import {
+  MONOGRAM_PALETTE,
+  buildFaviconUrl,
+  extractDomainInfo,
+  getMonogramStyle,
+} from '../src/shared/domain';
 
 describe('extractDomainInfo', () => {
   it('parses standard domains accurately', () => {
@@ -49,6 +54,21 @@ describe('getMonogramStyle', () => {
 
   it('strips leading www. before picking the monogram initial', () => {
     expect(getMonogramStyle('www.notion.so').letter).toBe('N');
+  });
+
+  it('uses only WCAG AA (>= 4.5:1) background colors against white monogram text', () => {
+    const relativeLuminance = (hex: string): number => {
+      const channels = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+    };
+
+    for (const hex of MONOGRAM_PALETTE) {
+      const contrastRatio = (1 + 0.05) / (relativeLuminance(hex) + 0.05);
+      expect(contrastRatio, `${hex} contrast against #ffffff`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

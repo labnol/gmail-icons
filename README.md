@@ -14,7 +14,7 @@
 - **VIP stars & hidden domains** — Pin important domains in warm amber and silence noisy senders with one-click suggestions from your open inbox.
 - **Live updates, zero reloads** — Every setting change updates Gmail immediately and syncs across Chrome.
 - **Automatic dark mode** — Matches Gmail's light or dark theme automatically with accessible contrast.
-- **Redesigned popup UI** — Live badge preview, Display/VIP/Hidden tabs with contextual counts, and 3 badge styles (`Subtle`, `Outline`, `Minimal`).
+- **Redesigned popup UI** — Live badge preview, Display/VIP/Hidden tabs with contextual counts, and 4 badge styles (`Subtle`, `Outline`, `Minimal`, `High contrast`).
 
 ## Development
 
@@ -23,7 +23,7 @@ npm install
 npm test          # Run Vitest unit tests
 npm run build     # Type-check and build dist/ (development)
 npm run build:prod # Type-check and build minified dist/ (production)
-npm run zip       # Build production + create release/gmail-sender-icons-v5.0.0.zip
+npm run zip       # Build production + create release/gmail-sender-icons-v5.1.0.zip
 npm run icons     # Regenerate crisp 16/32/48/128 PNG icons
 ```
 

@@ -341,8 +341,8 @@
   .pf-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef1f5; font-size: 12.5px; font-weight: 600; }
   .pf-row:last-of-type { border-bottom: 0; }
   .pf-row small { display: block; font-size: 10.5px; font-weight: 400; color: #5f6368; }
-  .pf-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #eef2f8; padding: 3px; border-radius: 8px; margin-top: 8px; text-align: center; font-size: 11.5px; color: #5f6368; font-weight: 600; }
-  .pf-seg span { padding: 5px; border-radius: 6px; }
+  .pf-seg { display: grid; grid-template-columns: repeat(4, auto); gap: 3px; background: #eef2f8; padding: 3px; border-radius: 8px; margin-top: 8px; text-align: center; font-size: 11px; color: #5f6368; font-weight: 600; }
+  .pf-seg span { padding: 5px; border-radius: 6px; white-space: nowrap; }
   .pf-seg .on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
   .pf-promo { background: #fff; border: 1px solid rgba(31,31,31,0.09); border-radius: 11px; padding: 9px 11px; display: flex; align-items: center; gap: 9px; }
   .pf-promo-ic { width: 28px; height: 28px; border-radius: 7px; background: #e8f0fe; color: #1a73e8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -482,7 +482,7 @@ if (slide === '1') {
             <div class="pf-row"><div>Show domain favicons<small>Crisp 2× sender logos</small></div><div class="pf-sw"></div></div>
             <div class="pf-row"><div>Show domain text<small>e.g. amazon.co.uk</small></div><div class="pf-sw"></div></div>
             <div class="pf-row"><div>Include free webmail<small>gmail.com, outlook.com</small></div><div class="pf-sw"></div></div>
-            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span></div>
+            <div class="pf-seg"><span class="on">Subtle</span><span>Outline</span><span>Minimal</span><span>High contrast</span></div>
           </div>
           <div class="pf-promo">
             <span class="pf-promo-ic">${docIcon}</span>

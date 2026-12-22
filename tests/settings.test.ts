@@ -21,6 +21,10 @@ describe('sanitizeSettings', () => {
     expect(migrated.showDomainText).toBe(true);
   });
 
+  it('accepts the high contrast pillStyle', () => {
+    expect(sanitizeSettings({ pillStyle: 'contrast' }).pillStyle).toBe('contrast');
+  });
+
   it('falls back safely on invalid pillStyle and malformed lists', () => {
     const res = sanitizeSettings({ pillStyle: 'neon' as unknown as string, vipDomains: 'bad' });
     expect(res.pillStyle).toBe(DEFAULT_SETTINGS.pillStyle);
