@@ -9,11 +9,14 @@
     "dev": "node scripts/build.mjs --watch",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "build:prod": "tsc --noEmit && NODE_ENV=production node scripts/build.mjs",
+    "build:firefox": "tsc --noEmit && node scripts/build.mjs --firefox",
+    "build:firefox:prod": "tsc --noEmit && NODE_ENV=production node scripts/build.mjs --firefox",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/generate-icons.mjs",
-    "zip": "npm run build:prod && node scripts/package-zip.mjs"
+    "zip": "npm run build:prod && node scripts/package-zip.mjs",
+    "zip:firefox": "npm run build:firefox:prod && node scripts/package-zip.mjs --firefox"
   },
   "author": "Amit Agarwal <amit@labnol.org>",
   "license": "MIT",

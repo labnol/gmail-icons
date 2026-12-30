@@ -1,3 +1,5 @@
+import { extensionApi } from './browser';
+
 export const PILL_STYLES = ['subtle', 'outline', 'plain', 'contrast'] as const;
 export type PillStyle = (typeof PILL_STYLES)[number];
 
@@ -95,7 +97,7 @@ export function sanitizeSettings(raw: Partial<Record<string, unknown>>): Extensi
 }
 
 export async function loadSettings(): Promise<ExtensionSettings> {
-  const raw = await chrome.storage.sync.get(null);
+  const raw = await extensionApi().storage.sync.get(null);
   return sanitizeSettings(raw);
 }
 
@@ -104,7 +106,7 @@ export async function saveSettings(
 ): Promise<ExtensionSettings> {
   const current = await loadSettings();
   const next = sanitizeSettings({ ...current, ...patch });
-  await chrome.storage.sync.set(next);
+  await extensionApi().storage.sync.set(next);
   return next;
 }
 

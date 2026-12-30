@@ -1,6 +1,7 @@
 .cache/
 coverage/
 /dist
+/dist-firefox
 /release
 node_modules/
 *.log
