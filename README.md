@@ -1,45 +1,35 @@
-![Gmail Sender Icons v5.0](store-assets/screenshot-1-inbox.png)
+![Gmail Sender Icons](store-assets/screenshot-1-inbox.png)
 
-# Gmail Sender Icons v5.0
+# Gmail Sender Icons
 
-[**Gmail Sender Icons**](https://chrome.google.com/webstore/detail/gmail-sender-icons/jniljaamodclkmphgkgkooplflhkadpg?hl=en) shows crisp sender favicons, accurate root domains, VIP stars, click-to-filter badges, and lookalike phishing warnings right inside your Gmail inbox.
+See who really sent every email before you open it. Gmail Sender Icons adds the sender's logo and domain next to each subject line in your Gmail inbox.
 
-## What's New in v5.0
+[**Install from the Chrome Web Store**](https://chrome.google.com/webstore/detail/gmail-sender-icons/jniljaamodclkmphgkgkooplflhkadpg)
 
-- **Zero third-party inbox SDKs** — Completely rewritten in strict TypeScript with native Gmail DOM integration (no InboxSDK, no extra permissions, tiny fast bundle).
-- **Accurate root domains** — Uses the full Public Suffix List (`tldts`) so domains like `orders.amazon.co.uk` and `news.bbc.co.uk` collapse cleanly.
-- **Smart monogram fallbacks** — Replaces Google's generic grey globe icon with clean, deterministic color-coded letter badges.
-- **Lookalike & spoofing warnings** — Flags punycode/IDN homograph domains, display names hiding a mismatched domain, and brand impersonation from free webmail accounts.
-- **Click-to-filter** — Click any sender badge to instantly search Gmail for `from:@domain`.
-- **VIP stars & hidden domains** — Pin important domains in warm amber and silence noisy senders with one-click suggestions from your open inbox.
-- **Live updates, zero reloads** — Every setting change updates Gmail immediately and syncs across Chrome.
-- **Automatic dark mode** — Matches Gmail's light or dark theme automatically with accessible contrast.
-- **Redesigned popup UI** — Live badge preview, Display/VIP/Hidden tabs with contextual counts, and 4 badge styles (`Subtle`, `Outline`, `Minimal`, `High contrast`).
+## What it does
+
+- **Sender logos and domains**: every message shows the company's icon and its real domain, such as `amazon.co.uk`.
+- **Spoofing warnings**: lookalike domains and senders pretending to be a known brand get a warning badge.
+- **Click to filter**: click a badge to see every email from that domain.
+- **VIP and hidden domains**: highlight the senders that matter and hide badges for the noisy ones.
+- **Dark mode**: badges match your Gmail theme, with four styles to choose from.
+
+Change any setting from the toolbar button. Gmail updates right away, with no reload.
+
+## Privacy
+
+Everything runs inside your browser. Your emails are never stored or sent anywhere. The only outside request is to Google's favicon service, for each sender domain's icon. Your settings sync through Chrome.
 
 ## Development
 
 ```bash
 npm install
-npm test          # Run Vitest unit tests
-npm run build     # Type-check and build dist/ (development)
-npm run build:prod # Type-check and build minified dist/ (production)
-npm run zip       # Build production + create release/gmail-sender-icons-v5.1.0.zip
-npm run icons     # Regenerate crisp 16/32/48/128 PNG icons
+npm test
+npm run build
 ```
 
-To load locally in Chrome:
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the `dist/` folder.
-
-## Store Assets
-
-All Chrome Web Store listing copy, permissions justifications, privacy disclosures, and ready-to-upload screenshots are documented in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) and stored in `store-assets/`.
+Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the `dist/` folder.
 
 ## Author
 
-Gmail Sender Icons is developed by [Amit Agarwal](https://www.labnol.org/about) for [Digital Inspiration](https://digitalinspiration.com/). He is a Google Developer Expert for Google Workspace and Google Cloud Champion.
-
-## License
-
-MIT © Amit Agarwal
+Built by [Amit Agarwal](https://www.labnol.org/about) at [Digital Inspiration](https://digitalinspiration.com/). MIT licensed.
