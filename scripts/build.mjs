@@ -5,10 +5,11 @@ import { build as viteBuild } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const distDir = path.join(rootDir, 'dist');
 const publicDir = path.join(rootDir, 'public');
 const isProd = process.env.NODE_ENV === 'production';
 const isWatch = process.argv.includes('--watch');
+const isFirefox = process.argv.includes('--firefox') || process.env.BROWSER === 'firefox';
+const distDir = path.join(rootDir, isFirefox ? 'dist-firefox' : 'dist');
 
 async function copyDir(src, dest) {
   await fs.mkdir(dest, { recursive: true });
@@ -26,6 +27,11 @@ async function copyDir(src, dest) {
 
 async function copyStatic() {
   await copyDir(publicDir, distDir);
+  // Keep one browser-specific manifest at the root of each build output.
+  const manifestSource = isFirefox ? 'manifest.firefox.json' : 'manifest.json';
+  await fs.rm(path.join(distDir, 'manifest.json'), { force: true });
+  await fs.rm(path.join(distDir, 'manifest.firefox.json'), { force: true });
+  await fs.copyFile(path.join(publicDir, manifestSource), path.join(distDir, 'manifest.json'));
 }
 
 /**
@@ -44,12 +50,13 @@ async function buildAll() {
     emptyOutDir: false,
     minify: isProd,
     sourcemap: isProd ? false : 'inline',
-    target: 'chrome120',
+    target: isFirefox ? 'firefox115' : 'chrome120',
   };
 
   // 1. Content script (self-contained IIFE)
   await viteBuild({
     configFile: false,
+    publicDir: false,
     logLevel: 'info',
     build: {
       ...commonBuild,
@@ -75,16 +82,19 @@ async function buildAll() {
     path.join(distDir, 'content.css')
   );
 
-  // 3. Background service worker (ES module)
+  // 3. Background script: ES module service worker on Chromium, classic
+  // background script (event page) on Firefox.
   await viteBuild({
     configFile: false,
+    publicDir: false,
     logLevel: 'info',
     build: {
       ...commonBuild,
       outDir: distDir,
       lib: {
         entry: path.join(rootDir, 'src/background/service-worker.ts'),
-        formats: ['es'],
+        name: isFirefox ? 'GmailSenderIconsBackground' : undefined,
+        formats: [isFirefox ? 'iife' : 'es'],
         fileName: () => 'background.js',
       },
       watch: isWatch ? {} : null,
@@ -94,6 +104,7 @@ async function buildAll() {
   // 4. Popup UI (standard multi-asset HTML entry)
   await viteBuild({
     configFile: false,
+    publicDir: false,
     logLevel: 'info',
     base: './',
     root: path.join(rootDir, 'src/popup'),
@@ -115,7 +126,7 @@ async function buildAll() {
     console.log('\nWatching for changes... Press Ctrl+C to stop.');
   } else {
     const stats = await reportBundleSizes();
-    console.log('\nBuild complete (dist/):');
+    console.log(`\nBuild complete (${isFirefox ? 'dist-firefox' : 'dist'}/):`);
     for (const [file, size] of stats) {
       console.log(`  ${file.padEnd(28)} ${(size / 1024).toFixed(1)} KB`);
     }

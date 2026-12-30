@@ -5,10 +5,14 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const distDir = path.join(rootDir, 'dist');
+const isFirefox = process.argv.includes('--firefox');
+const distDir = path.join(rootDir, isFirefox ? 'dist-firefox' : 'dist');
 const pkg = JSON.parse(await fs.readFile(path.join(rootDir, 'package.json'), 'utf8'));
 const outDir = path.join(rootDir, 'release');
-const zipPath = path.join(outDir, `gmail-sender-icons-v${pkg.version}.zip`);
+const zipName = isFirefox
+  ? `gmail-sender-icons-firefox-v${pkg.version}.zip`
+  : `gmail-sender-icons-v${pkg.version}.zip`;
+const zipPath = path.join(outDir, zipName);
 
 await fs.mkdir(outDir, { recursive: true });
 await fs.rm(zipPath, { force: true });

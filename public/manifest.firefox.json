@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Gmail Sender Icons",
+  "short_name": "Sender Icons",
+  "version": "5.1.0",
+  "description": "See crisp sender favicons, clickable domain badges, VIP highlights, and lookalike spoofing warnings right in your Gmail inbox.",
+  "author": "Digital Inspiration",
+  "homepage_url": "https://digitalinspiration.com/",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gmail-sender-icons@labnol.org",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://mail.google.com/*"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
+    "default_title": "Gmail Sender Icons",
+    "default_popup": "popup/popup.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

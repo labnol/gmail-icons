@@ -1,3 +1,4 @@
+import { extensionApi } from '../shared/browser';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -300,13 +301,14 @@ function initTabs(): void {
 
 async function loadInboxDomainSuggestions(): Promise<void> {
   try {
-    const [tab] = await chrome.tabs.query({
+    const api = extensionApi();
+    const [tab] = await api.tabs.query({
       active: true,
       currentWindow: true,
       url: 'https://mail.google.com/*',
     });
     if (!tab?.id) return;
-    const response = (await chrome.tabs.sendMessage(tab.id, { type: 'GET_PAGE_DOMAINS' })) as
+    const response = (await api.tabs.sendMessage(tab.id, { type: 'GET_PAGE_DOMAINS' })) as
       | { domains?: { domain: string; count: number }[] }
       | undefined;
     if (Array.isArray(response?.domains)) {

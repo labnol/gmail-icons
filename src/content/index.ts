@@ -1,3 +1,4 @@
+import { extensionApi } from '../shared/browser';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -124,7 +125,7 @@ function startObserver(): void {
 }
 
 function listenForSettingsUpdates(): void {
-  chrome.storage.onChanged.addListener((changes, areaName) => {
+  extensionApi().storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'sync') return;
     const merged: Record<string, unknown> = { ...settings };
     for (const [key, change] of Object.entries(changes)) {
@@ -140,7 +141,7 @@ function listenForSettingsUpdates(): void {
 }
 
 function listenForMessages(): void {
-  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  extensionApi().runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== 'GET_PAGE_DOMAINS') return false;
 
     const counts = new Map<string, number>();
